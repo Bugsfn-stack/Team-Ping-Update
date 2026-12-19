@@ -24,18 +24,18 @@ import javax.sound.sampled.AudioInputStream;
 import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.UnsupportedAudioFileException;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.class_1011;
-import net.minecraft.class_1043;
-import net.minecraft.class_1060;
-import net.minecraft.class_1102;
-import net.minecraft.class_1113;
-import net.minecraft.class_2960;
-import net.minecraft.class_310;
-import net.minecraft.class_3419;
-import net.minecraft.class_4228;
-import net.minecraft.class_4234;
-import net.minecraft.class_4237;
-import net.minecraft.class_1113.class_1114;
+import com.mojang.blaze3d.platform.NativeImage;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.client.resources.sounds.AbstractSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance.Attenuation;
+import net.minecraft.client.sounds.AudioStream;
+import net.minecraft.client.sounds.JOrbisAudioStream;
+import net.minecraft.client.sounds.SoundBufferLibrary;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundSource;
 import org.lwjgl.BufferUtils;
 
 public final class Custom {
@@ -44,7 +44,7 @@ public final class Custom {
    private static final long MAX_BYTES = 4194304L;
    private static final int MAX_PIXELS = 2048;
    private static final int SIZE = 64;
-   private final Map<String, class_2960> icons;
+   private final Map<String, Identifier> icons;
    private final Map<String, byte[]> sounds;
    private int skipped;
 
@@ -54,10 +54,10 @@ public final class Custom {
    }
 
    public void reload() {
-      class_1060 textures = class_310.method_1551().method_1531();
+      TextureManager textures = Minecraft.getInstance().getTextureManager();
       Collection var10000 = this.icons.values();
       Objects.requireNonNull(textures);
-      var10000.forEach(textures::method_4615);
+      var10000.forEach(textures::release);
       this.icons.clear();
       this.sounds.clear();
       this.skipped = 0;
@@ -65,20 +65,20 @@ public final class Custom {
 
       for(Path p : this.files("icons", ".png")) {
          int var19 = n++;
-         class_2960 id = TeamPing.id("custom/" + var19);
+         Identifier id = TeamPing.id("custom/" + var19);
 
          try {
             InputStream in = Files.newInputStream(p);
 
             try {
-               class_1011 image = class_1011.method_4309(in);
+               NativeImage image = NativeImage.read(in);
 
                try {
-                  if (image.method_4307() > 2048 || image.method_4323() > 2048) {
+                  if (image.getWidth() > 2048 || image.getHeight() > 2048) {
                      throw new IOException("bigger than 2048 pixels");
                   }
 
-                  textures.method_4616(id, new SmoothTexture(id, fit(image)));
+                  textures.register(id, new SmoothTexture(id, fit(image)));
                   this.icons.put(p.getFileName().toString(), id);
                } catch (Throwable var13) {
                   if (image != null) {
@@ -179,13 +179,13 @@ public final class Custom {
       return found;
    }
 
-   private static class_1011 fit(class_1011 src) {
-      int w = src.method_4307();
-      int h = src.method_4323();
+   private static NativeImage fit(NativeImage src) {
+      int w = src.getWidth();
+      int h = src.getHeight();
       double step = (double)Math.max(w, h) / (double)64.0F;
       double ox = ((double)w - (double)64.0F * step) / (double)2.0F;
       double oy = ((double)h - (double)64.0F * step) / (double)2.0F;
-      class_1011 out = new class_1011(64, 64, true);
+      NativeImage out = new NativeImage(64, 64, true);
 
       for(int y = 0; y < 64; ++y) {
          for(int x = 0; x < 64; ++x) {
@@ -201,7 +201,7 @@ public final class Custom {
             for(int sy = y0; sy < y1; ++sy) {
                for(int sx = x0; sx < x1; ++sx) {
                   if (sx >= 0 && sy >= 0 && sx < w && sy < h) {
-                     int c = src.method_61940(sx, sy);
+                     int c = src.getPixel(sx, sy);
                      int ca = c >>> 24;
                      a += (long)ca;
                      r += (long)ca * (long)(c >> 16 & 255);
@@ -212,10 +212,10 @@ public final class Custom {
             }
 
             if (a == 0L) {
-               out.method_61941(x, y, 0);
+               out.setPixel(x, y, 0);
             } else {
                long n = (long)(x1 - x0) * (long)(y1 - y0);
-               out.method_61941(x, y, (int)(a / n) << 24 | (int)(r / a) << 16 | (int)(g / a) << 8 | (int)(b / a));
+               out.setPixel(x, y, (int)(a / n) << 24 | (int)(r / a) << 16 | (int)(g / a) << 8 | (int)(b / a));
             }
          }
       }
@@ -235,8 +235,8 @@ public final class Custom {
       return this.skipped;
    }
 
-   public class_2960 icon(String name) {
-      return name == null ? null : (class_2960)this.icons.get(name);
+   public Identifier icon(String name) {
+      return name == null ? null : (Identifier)this.icons.get(name);
    }
 
    public boolean play(String name, float volume) {
@@ -244,42 +244,42 @@ public final class Custom {
       if (data == null) {
          return false;
       } else {
-         class_310.method_1551().method_1483().method_4873(new FileSound(name, data, volume));
+         Minecraft.getInstance().getSoundManager().play(new FileSound(name, data, volume));
          return true;
       }
    }
 
-   public static class_4234 open(String name, byte[] data) throws IOException {
+   public static AudioStream open(String name, byte[] data) throws IOException {
       InputStream in = new ByteArrayInputStream(data);
-      return (class_4234)(name.toLowerCase(Locale.ROOT).endsWith(".wav") ? new WavStream(in) : new class_4228(in));
+      return (AudioStream)(name.toLowerCase(Locale.ROOT).endsWith(".wav") ? new WavStream(in) : new JOrbisAudioStream(in));
    }
 
-   private static final class SmoothTexture extends class_1043 {
-      SmoothTexture(class_2960 id, class_1011 image) {
+   private static final class SmoothTexture extends DynamicTexture {
+      SmoothTexture(Identifier id, NativeImage image) {
          Objects.requireNonNull(id);
          super(id::toString, image);
       }
 
-      public void method_4524() {
-         this.field_63613 = RenderSystem.getSamplerCache().method_75293(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, FilterMode.LINEAR, FilterMode.LINEAR, false);
-         super.method_4524();
+      public void upload() {
+         this.sampler = RenderSystem.getSamplerCache().getSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, FilterMode.LINEAR, FilterMode.LINEAR, false);
+         super.upload();
       }
    }
 
-   private static final class FileSound extends class_1102 {
+   private static final class FileSound extends AbstractSoundInstance {
       private final String name;
       private final byte[] data;
 
       FileSound(String name, byte[] data, float volume) {
-         super(TeamPing.id("custom"), class_3419.field_15250, class_1113.method_43221());
+         super(TeamPing.id("custom"), SoundSource.MASTER, SoundInstance.createUnseededRandom());
          this.name = name;
          this.data = data;
-         this.field_5442 = volume;
-         this.field_18936 = true;
-         this.field_5440 = class_1114.field_5478;
+         this.volume = volume;
+         this.relative = true;
+         this.attenuation = SoundInstance.Attenuation.NONE;
       }
 
-      public CompletableFuture<class_4234> getAudioStream(class_4237 loader, class_2960 id, boolean repeat) {
+      public CompletableFuture<AudioStream> getAudioStream(SoundBufferLibrary loader, Identifier id, boolean repeat) {
          try {
             return CompletableFuture.completedFuture(Custom.open(this.name, this.data));
          } catch (IOException e) {
@@ -288,7 +288,7 @@ public final class Custom {
       }
    }
 
-   private static final class WavStream implements class_4234 {
+   private static final class WavStream implements AudioStream {
       private final AudioInputStream in;
 
       WavStream(InputStream raw) throws IOException {
@@ -305,11 +305,11 @@ public final class Custom {
          }
       }
 
-      public AudioFormat method_19719() {
+      public AudioFormat getFormat() {
          return this.in.getFormat();
       }
 
-      public ByteBuffer method_19720(int capacity) throws IOException {
+      public ByteBuffer read(int capacity) throws IOException {
          int frame = this.in.getFormat().getFrameSize();
          byte[] bytes = this.in.readNBytes(capacity / frame * frame);
          return bytes.length == 0 ? null : BufferUtils.createByteBuffer(bytes.length).put(bytes).flip();

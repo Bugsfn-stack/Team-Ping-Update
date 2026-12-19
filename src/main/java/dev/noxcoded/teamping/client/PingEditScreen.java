@@ -3,20 +3,20 @@ package dev.noxcoded.teamping.client;
 import dev.noxcoded.teamping.core.Ping;
 import java.util.List;
 import java.util.Locale;
-import net.minecraft.class_11909;
-import net.minecraft.class_1799;
-import net.minecraft.class_2561;
-import net.minecraft.class_332;
-import net.minecraft.class_342;
-import net.minecraft.class_4185;
-import net.minecraft.class_437;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
 
-public final class PingEditScreen extends class_437 {
+public final class PingEditScreen extends Screen {
    private static final int CELL = 18;
    private static final int GRAY = -7497816;
    private static final int WHITE = -1;
    private final TeamPing mod;
-   private final class_437 parent;
+   private final Screen parent;
    private final CustomPing original;
    private final long opened = System.currentTimeMillis();
    private final List<ItemIcons.Entry> all = ItemIcons.all();
@@ -26,15 +26,15 @@ public final class PingEditScreen extends class_437 {
    private int color;
    private String query;
    private int scroll;
-   private class_4185 save;
+   private Button save;
    private int left;
    private int top;
    private int panelW;
    private int panelH;
    private int half;
 
-   public PingEditScreen(TeamPing mod, class_437 parent, CustomPing original) {
-      super(class_2561.method_43470(original == null ? "New ping" : "Edit ping"));
+   public PingEditScreen(TeamPing mod, Screen parent, CustomPing original) {
+      super(Component.literal(original == null ? "New ping" : "Edit ping"));
       this.found = this.all;
       this.query = "";
       this.mod = mod;
@@ -46,35 +46,35 @@ public final class PingEditScreen extends class_437 {
       this.color = p.color;
    }
 
-   protected void method_25426() {
-      this.panelW = Math.min(380, this.field_22789 - 16);
-      this.panelH = Math.min(236, this.field_22790 - 8);
-      this.left = (this.field_22789 - this.panelW) / 2;
-      this.top = (this.field_22790 - this.panelH) / 2;
+   protected void init() {
+      this.panelW = Math.min(380, this.width - 16);
+      this.panelH = Math.min(236, this.height - 8);
+      this.left = (this.width - this.panelW) / 2;
+      this.top = (this.height - this.panelH) / 2;
       this.half = (this.panelW - 16 - 6) / 2;
-      class_342 nameBox = new class_342(this.field_22793, this.left + 8, this.top + 22, this.half, 16, class_2561.method_43470("Name"));
-      nameBox.method_1880(16);
-      nameBox.method_47404(class_2561.method_43470("Name, like Trap"));
-      nameBox.method_1852(this.name);
-      nameBox.method_1863((s) -> {
+      EditBox nameBox = new EditBox(this.font, this.left + 8, this.top + 22, this.half, 16, Component.literal("Name"));
+      nameBox.setMaxLength(16);
+      nameBox.setHint(Component.literal("Name, like Trap"));
+      nameBox.setValue(this.name);
+      nameBox.setResponder((s) -> {
          this.name = s;
-         this.save.field_22763 = !CustomPing.cleanName(s).isEmpty();
+         this.save.active = !CustomPing.cleanName(s).isEmpty();
       });
-      class_342 search = new class_342(this.field_22793, this.left + 8, this.top + 60, this.half, 16, class_2561.method_43470("Search"));
-      search.method_47404(class_2561.method_43470("Search blocks and items"));
-      search.method_1852(this.query);
-      search.method_1863((s) -> {
+      EditBox search = new EditBox(this.font, this.left + 8, this.top + 60, this.half, 16, Component.literal("Search"));
+      search.setHint(Component.literal("Search blocks and items"));
+      search.setValue(this.query);
+      search.setResponder((s) -> {
          this.query = s;
          this.search();
       });
       int by = this.top + this.panelH - 22;
-      this.save = class_4185.method_46430(class_2561.method_43470("Save"), (b) -> this.save()).method_46434(this.left + 8, by, this.half, 16).method_46431();
-      this.save.field_22763 = !CustomPing.cleanName(this.name).isEmpty();
-      this.method_37063(nameBox);
-      this.method_37063(search);
-      this.method_37063(this.save);
-      this.method_37063(class_4185.method_46430(class_2561.method_43470("Cancel"), (b) -> this.method_25419()).method_46434(this.left + 14 + this.half, by, this.half, 16).method_46431());
-      this.method_48265(nameBox);
+      this.save = Button.builder(Component.literal("Save"), (b) -> this.save()).bounds(this.left + 8, by, this.half, 16).build();
+      this.save.active = !CustomPing.cleanName(this.name).isEmpty();
+      this.addRenderableWidget(nameBox);
+      this.addRenderableWidget(search);
+      this.addRenderableWidget(this.save);
+      this.addRenderableWidget(Button.builder(Component.literal("Cancel"), (b) -> this.onClose()).bounds(this.left + 14 + this.half, by, this.half, 16).build());
+      this.setInitialFocus(nameBox);
    }
 
    private void search() {
@@ -93,7 +93,7 @@ public final class PingEditScreen extends class_437 {
       }
 
       this.mod.config.save();
-      this.method_25419();
+      this.onClose();
    }
 
    private int gridTop() {
@@ -128,65 +128,65 @@ public final class PingEditScreen extends class_437 {
       return my >= (double)(this.top + 41) && my < (double)(this.top + 57) && i >= 0 && i < SettingsScreen.PALETTE.length ? i : -1;
    }
 
-   public void method_25394(class_332 g, int mouseX, int mouseY, float partial) {
-      g.method_25294(this.left, this.top, this.left + this.panelW, this.top + this.panelH, -535554532);
-      g.method_25294(this.left, this.top, this.left + this.panelW, this.top + 2, -11814657);
-      g.method_51439(this.field_22793, this.method_25440(), this.left + 8, this.top + 9, -1, false);
+   public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
+      g.fill(this.left, this.top, this.left + this.panelW, this.top + this.panelH, -535554532);
+      g.fill(this.left, this.top, this.left + this.panelW, this.top + 2, -11814657);
+      g.drawString(this.font, this.getTitle(), this.left + 8, this.top + 9, -1, false);
       int hoverColor = this.swatchAt((double)mouseX, (double)mouseY);
 
       for(int i = 0; i < SettingsScreen.PALETTE.length; ++i) {
          int x = this.left + 9 + i * 15;
          int c = SettingsScreen.PALETTE[i];
          if (c == this.color || i == hoverColor) {
-            g.method_25294(x - 1, this.top + 42, x + 12, this.top + 55, c == this.color ? -1 : -7497816);
+            g.fill(x - 1, this.top + 42, x + 12, this.top + 55, c == this.color ? -1 : -7497816);
          }
 
          if (c == this.color) {
-            g.method_25294(x, this.top + 43, x + 11, this.top + 54, -15460836);
+            g.fill(x, this.top + 43, x + 11, this.top + 54, -15460836);
          }
 
-         g.method_25294(x + 1, this.top + 44, x + 10, this.top + 53, -16777216 | c);
+         g.fill(x + 1, this.top + 44, x + 10, this.top + 53, -16777216 | c);
       }
 
       int px0 = this.left + 14 + this.half;
       int px1 = this.left + this.panelW - 8;
-      g.method_25294(px0, this.top + 8, px1, this.top + 60, -11904442);
-      g.method_44379(px0, this.top + 8, px1, this.top + 60);
+      g.fill(px0, this.top + 8, px1, this.top + 60, -11904442);
+      g.enableScissor(px0, this.top + 8, px1, this.top + 60);
       String shown = CustomPing.cleanName(this.name);
       Ping ping = Ping.custom((double)0.0F, (double)0.0F, (double)0.0F, "", shown.isEmpty() ? "Name" : shown, this.item, this.color);
-      String me = this.field_22787.method_53462().name();
-      this.mod.hud.draw(g, this.field_22793, (float)(px0 + px1) / 2.0F, (float)(this.top + 58), ping, me, (double)5.0F, 1.0F, 1.0F, (float)(System.currentTimeMillis() - this.opened) / 50.0F);
-      g.method_44380();
+      String me = this.minecraft.getGameProfile().name();
+      this.mod.hud.draw(g, this.font, (float)(px0 + px1) / 2.0F, (float)(this.top + 58), ping, me, (double)5.0F, 1.0F, 1.0F, (float)(System.currentTimeMillis() - this.opened) / 50.0F);
+      g.disableScissor();
       ItemIcons.Entry hover = this.at((double)mouseX, (double)mouseY);
-      class_1799 picked = ItemIcons.get(this.item);
-      String label = hover != null ? hover.name() : (picked == null ? "" : picked.method_7964().getString());
-      g.method_51433(this.field_22793, this.field_22793.method_27523(label, this.half), px0, this.top + 65, hover != null ? -1 : -7497816, false);
+      ItemStack picked = ItemIcons.get(this.item);
+      String label = hover != null ? hover.name() : (picked == null ? "" : picked.getHoverName().getString());
+      g.drawString(this.font, this.font.plainSubstrByWidth(label, this.half), px0, this.top + 65, hover != null ? -1 : -7497816, false);
       int cols = this.columns();
 
       for(int i = 0; i < this.rows() * cols && i + this.scroll * cols < this.found.size(); ++i) {
          ItemIcons.Entry e = (ItemIcons.Entry)this.found.get(i + this.scroll * cols);
          int x = this.left + 8 + i % cols * 18;
          int y = this.gridTop() + i / cols * 18;
-         g.method_25294(x, y, x + 18 - 1, y + 18 - 1, e.id().equals(this.item) ? -13664298 : (e == hover ? -11906462 : -14736596));
-         g.method_51427(e.stack(), x, y);
+         g.fill(x, y, x + 18 - 1, y + 18 - 1, e.id().equals(this.item) ? -13664298 : (e == hover ? -11906462 : -14736596));
+         g.renderItem(e.stack(), x, y);
       }
 
       if (this.found.isEmpty()) {
-         g.method_51433(this.field_22793, "No match", this.left + 8, this.gridTop() + 6, -7497816, false);
+         g.drawString(this.font, "No match", this.left + 8, this.gridTop() + 6, -7497816, false);
       }
 
       if (this.totalRows() > this.rows()) {
          int h = this.rows() * 18;
          int bar = Math.max(10, h * this.rows() / this.totalRows());
          int y = this.gridTop() + (h - bar) * this.scroll / (this.totalRows() - this.rows());
-         g.method_25294(this.left + this.panelW - 7, y, this.left + this.panelW - 4, y + bar, -7497816);
+         g.fill(this.left + this.panelW - 7, y, this.left + this.panelW - 4, y + bar, -7497816);
       }
 
-      super.method_25394(g, mouseX, mouseY, partial);
+      super.render(g, mouseX, mouseY, partial);
    }
 
-   public boolean method_25402(class_11909 event, boolean doubleClick) {
-      if (event.method_74245() == 0) {
+   public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+      if (event.button() == 0) {
          ItemIcons.Entry e = this.at(event.comp_4798(), event.comp_4799());
          if (e != null) {
             this.item = e.id();
@@ -200,19 +200,19 @@ public final class PingEditScreen extends class_437 {
          }
       }
 
-      return super.method_25402(event, doubleClick);
+      return super.mouseClicked(event, doubleClick);
    }
 
-   public boolean method_25401(double x, double y, double dx, double dy) {
+   public boolean mouseScrolled(double x, double y, double dx, double dy) {
       this.scroll = Math.max(0, Math.min(this.totalRows() - this.rows(), this.scroll - (int)Math.signum(dy)));
       return true;
    }
 
-   public boolean method_25421() {
+   public boolean isPauseScreen() {
       return false;
    }
 
-   public void method_25419() {
-      this.field_22787.method_1507(this.parent);
+   public void onClose() {
+      this.minecraft.setScreen(this.parent);
    }
 }

@@ -3,13 +3,13 @@ package dev.noxcoded.teamping.client;
 import dev.noxcoded.teamping.core.Ping;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.class_243;
+import net.minecraft.world.phys.Vec3;
 
 public final class Markers {
    private static final int PER_PLAYER = 3;
    private final List<Marker> list = new ArrayList();
 
-   public void add(String from, Ping ping, int life, class_243 ground) {
+   public void add(String from, Ping ping, int life, Vec3 ground) {
       int mine = 0;
 
       for(int i = this.list.size() - 1; i >= 0; --i) {
@@ -45,9 +45,9 @@ public final class Markers {
       public final Ping ping;
       public final int life;
       public int age;
-      public final class_243 ground;
+      public final Vec3 ground;
 
-      Marker(String from, Ping ping, int life, class_243 ground) {
+      Marker(String from, Ping ping, int life, Vec3 ground) {
          this.ground = ground;
          this.from = from;
          this.ping = ping;

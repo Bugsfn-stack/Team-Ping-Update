@@ -1,8 +1,8 @@
 package dev.noxcoded.teamping.client;
 
-import net.minecraft.class_10799;
-import net.minecraft.class_243;
-import net.minecraft.class_332;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.world.phys.Vec3;
 
 public final class Effects {
    private static final int SEGMENTS = 32;
@@ -15,14 +15,14 @@ public final class Effects {
       return Math.abs((float)Math.sin((double)(age * 0.22F))) * 7.0F;
    }
 
-   public static void world(class_332 g, Projection view, Style style, class_243 at, class_243 ground, float age, int color, float alpha) {
+   public static void world(GuiGraphics g, Projection view, Style style, Vec3 at, Vec3 ground, float age, int color, float alpha) {
       float above = view.blockSize(at);
       if (style.beam() && above > 0.0F) {
          float[] a = view.point(at);
          double height = (double)(48.0F * Math.min(1.0F, age / 6.0F));
 
          float[] b;
-         for(b = null; height > (double)0.5F && (b = view.point(at.method_1031((double)0.0F, height, (double)0.0F))) == null; height /= (double)2.0F) {
+         for(b = null; height > (double)0.5F && (b = view.point(at.add((double)0.0F, height, (double)0.0F))) == null; height /= (double)2.0F) {
          }
 
          if (b != null) {
@@ -41,7 +41,7 @@ public final class Effects {
 
                for(int i = 0; i < 32; ++i) {
                   double angle = (double)(i * 2) * Math.PI / (double)32.0F;
-                  points[i] = view.point(ground.method_1031(Math.cos(angle) * radius * (double)t, 0.05, Math.sin(angle) * radius * (double)t));
+                  points[i] = view.point(ground.add(Math.cos(angle) * radius * (double)t, 0.05, Math.sin(angle) * radius * (double)t));
                }
 
                ring(g, points, Math.clamp(block * 0.12F, 1.2F, 6.0F), color, alpha * (1.0F - t));
@@ -51,7 +51,7 @@ public final class Effects {
 
    }
 
-   public static void flat(class_332 g, Style style, float x, float y, float size, float age, int color, float alpha) {
+   public static void flat(GuiGraphics g, Style style, float x, float y, float size, float age, int color, float alpha) {
       if (style.beam()) {
          beam(g, x, y, x, y - 70.0F * size, 7.0F * size, color, alpha, age);
       }
@@ -79,14 +79,14 @@ public final class Effects {
       return t < 0.0F ? -1.0F : t % 30.0F / 30.0F;
    }
 
-   private static void beam(class_332 g, float x0, float y0, float x1, float y1, float width, int color, float alpha, float age) {
+   private static void beam(GuiGraphics g, float x0, float y0, float x1, float y1, float width, int color, float alpha, float age) {
       float pulse = 0.85F + 0.15F * (float)Math.sin((double)(age * 0.3F));
       strip(g, x0, y0, x1, y1, width * 2.6F, color, alpha * 0.45F * pulse, "beam");
       strip(g, x0, y0, x1, y1, width, color, alpha * 0.9F * pulse, "beam");
       strip(g, x0, y0, x1, y1, width * 0.4F, 16777215, alpha * 0.8F * pulse, "beam");
    }
 
-   private static void ring(class_332 g, float[][] p, float width, int color, float alpha) {
+   private static void ring(GuiGraphics g, float[][] p, float width, int color, float alpha) {
       for(int i = 0; i < p.length; ++i) {
          float[] a = p[i];
          float[] b = p[(i + 1) % p.length];
@@ -97,17 +97,17 @@ public final class Effects {
 
    }
 
-   private static void strip(class_332 g, float x0, float y0, float x1, float y1, float width, int color, float alpha, String texture) {
+   private static void strip(GuiGraphics g, float x0, float y0, float x1, float y1, float width, int color, float alpha, String texture) {
       float dx = x1 - x0;
       float dy = y1 - y0;
       float length = (float)Math.hypot((double)dx, (double)dy);
       if (!(length < 0.05F) && !(alpha <= 0.01F)) {
-         g.method_51448().pushMatrix();
-         g.method_51448().translate(x0, y0);
-         g.method_51448().rotate((float)Math.atan2((double)dy, (double)dx) + ((float)Math.PI / 2F));
-         g.method_51448().scale(width / 64.0F, length / 64.0F);
-         g.method_25293(class_10799.field_56883, TeamPing.id("textures/gui/" + texture + ".png"), -32, -64, 0.0F, 0.0F, 64, 64, 64, 64, 64, 64, Hud.argb(alpha, color));
-         g.method_51448().popMatrix();
+         g.pose().pushMatrix();
+         g.pose().translate(x0, y0);
+         g.pose().rotate((float)Math.atan2((double)dy, (double)dx) + ((float)Math.PI / 2F));
+         g.pose().scale(width / 64.0F, length / 64.0F);
+         g.blit(RenderPipelines.GUI_TEXTURED, TeamPing.id("textures/gui/" + texture + ".png"), -32, -64, 0.0F, 0.0F, 64, 64, 64, 64, 64, 64, Hud.argb(alpha, color));
+         g.pose().popMatrix();
       }
    }
 

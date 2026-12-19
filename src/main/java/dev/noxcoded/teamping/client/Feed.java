@@ -2,20 +2,20 @@ package dev.noxcoded.teamping.client;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.class_1799;
-import net.minecraft.class_2960;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
 
 public final class Feed {
    public static final int LIFE = 80;
    private static final int MAX = 5;
    private final List<Entry> list = new ArrayList();
 
-   public void add(class_2960 icon, String text, int color) {
-      this.add(new Entry(icon, (class_1799)null, text, color));
+   public void add(Identifier icon, String text, int color) {
+      this.add(new Entry(icon, (ItemStack)null, text, color));
    }
 
-   public void add(class_1799 item, String text, int color) {
-      this.add(new Entry((class_2960)null, item, text, color));
+   public void add(ItemStack item, String text, int color) {
+      this.add(new Entry((Identifier)null, item, text, color));
    }
 
    private void add(Entry e) {
@@ -43,13 +43,13 @@ public final class Feed {
    }
 
    public static final class Entry {
-      public final class_2960 icon;
-      public final class_1799 item;
+      public final Identifier icon;
+      public final ItemStack item;
       public final String text;
       public final int color;
       public int age;
 
-      Entry(class_2960 icon, class_1799 item, String text, int color) {
+      Entry(Identifier icon, ItemStack item, String text, int color) {
          this.icon = icon;
          this.item = item;
          this.text = text;
