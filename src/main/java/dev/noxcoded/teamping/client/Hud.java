@@ -284,8 +284,8 @@ public final class Hud implements HudElement {
       int x = (g.guiWidth() - w) / 2;
       g.fill(x, 24, x + w, 58, -803989988);
       g.fill(x, 24, x + w, 26, -11814657);
-      g.drawCenteredString(font, top, g.guiWidth() / 2, 31, -1);
-      g.drawCenteredString(font, keys, g.guiWidth() / 2, 44, -4603184);
+      g.centeredText(font, top, g.guiWidth() / 2, 31, -1);
+      g.centeredText(font, keys, g.guiWidth() / 2, 44, -4603184);
    }
 
    private int tint(PingType t, int color) {

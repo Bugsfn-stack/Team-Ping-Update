@@ -5,7 +5,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 
 public enum Sounds {
-   DING("Ding", () -> SoundEvents.EXPERIENCE_ORB_PICKUP.value()),
+   DING("Ding", () -> SoundEvents.EXPERIENCE_ORB_PICKUP),
    BELL("Bell", () -> SoundEvents.NOTE_BLOCK_BELL.value()),
    PLING("Pling", () -> SoundEvents.NOTE_BLOCK_PLING.value()),
    CHIME("Chime", () -> SoundEvents.NOTE_BLOCK_CHIME.value()),
