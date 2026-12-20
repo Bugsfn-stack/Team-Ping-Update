@@ -15,9 +15,10 @@ public final class Projection {
 
    public Projection(Minecraft mc, int guiWidth, int guiHeight, float partial) {
       this.mc = mc;
-      Camera camera = mc.gameRenderer.getMainCamera();
-      this.look = camera.getLookVector();
-      this.eye = camera.getPosition();
+      Camera camera = mc.gameRenderer.mainCamera();
+      org.joml.Vector3fc forward = camera.forwardVector();
+      this.look = new Vec3((double)forward.x(), (double)forward.y(), (double)forward.z());
+      this.eye = camera.position();
       Vec3 r = this.look.cross(new Vec3((double)0.0F, (double)1.0F, (double)0.0F));
       this.right = r.lengthSqr() < 1.0E-4 ? new Vec3((double)1.0F, (double)0.0F, (double)0.0F) : r.normalize();
       this.w = (double)guiWidth / (double)2.0F;
