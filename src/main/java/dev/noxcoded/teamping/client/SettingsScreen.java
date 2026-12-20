@@ -62,8 +62,9 @@ public final class SettingsScreen extends Screen {
       int tw = (this.panelW - 16 - 4 * (TABS.length - 1)) / TABS.length;
 
       for(int i = 0; i < TABS.length; ++i) {
-         Button b = Button.builder(Component.literal(TABS[i]), (x) -> this.showTab(i)).bounds(this.left + 8 + i * (tw + 4), this.top + 7, tw, 16).build();
-         b.active = i != this.tab;
+         int tabIndex = i;
+         Button b = Button.builder(Component.literal(TABS[tabIndex]), (x) -> this.showTab(tabIndex)).bounds(this.left + 8 + tabIndex * (tw + 4), this.top + 7, tw, 16).build();
+         b.active = tabIndex != this.tab;
          this.addRenderableWidget(b);
       }
 
