@@ -1,7 +1,7 @@
 package dev.noxcoded.teamping.client;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.phys.Vec3;
 
 public final class Projection {
@@ -32,7 +32,7 @@ public final class Projection {
       this.h = (double)guiHeight / (double)2.0F;
    }
 
-   public Projection(Minecraft mc, GuiGraphics g, float partial) {
+   public Projection(Minecraft mc, GuiGraphicsExtractor g, float partial) {
       this(mc, g.guiWidth(), g.guiHeight(), partial);
    }
 

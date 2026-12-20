@@ -17,7 +17,7 @@ abstract class PlayerMixin {
       cancellable = true
    )
    private void teamping$name(CallbackInfoReturnable<Component> cir) {
-      Player self = (Player)this;
+      Player self = (Player)(Object)this;
       int c = Highlight.nameColor(self);
       int team = Highlight.teamColor(self);
       if (team >= 0 && TeamPing.get().config.streamerMode) {

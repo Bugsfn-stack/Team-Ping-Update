@@ -3,7 +3,7 @@ package dev.noxcoded.teamping.client;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -51,7 +51,7 @@ public final class SquadScreen extends Screen {
       this.addRenderableWidget(save);
       int y = this.listTop();
 
-      for(String squad : new ArrayList(this.mod.config.squads.keySet())) {
+      for(String squad : new ArrayList<>(this.mod.config.squads.keySet())) {
          if (y + 22 > this.top + this.panelH - 24) {
             break;
          }
@@ -76,12 +76,12 @@ public final class SquadScreen extends Screen {
       return Math.max(1, (this.top + this.panelH - 24 - this.listTop()) / 22);
    }
 
-   public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
+   public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
       g.fill(this.left, this.top, this.left + this.panelW, this.top + this.panelH, -535554532);
       g.fill(this.left, this.top, this.left + this.panelW, this.top + 2, -11814657);
-      g.drawString(this.font, "Saved teams", this.left + 8, this.top + 9, -1, false);
+      g.text(this.font, "Saved teams", this.left + 8, this.top + 9, -1, false);
       if (this.mod.config.squads.isEmpty()) {
-         g.drawString(this.font, "Team up first, then save the team here.", this.left + 8, this.listTop() + 6, -7497816, false);
+         g.text(this.font, "Team up first, then save the team here.", this.left + 8, this.listTop() + 6, -7497816, false);
       }
 
       int y = this.listTop();
@@ -93,14 +93,14 @@ public final class SquadScreen extends Screen {
 
          g.fill(this.left + 8, y, this.left + this.panelW - 8, y + 22 - 2, -14736596);
          int w = this.panelW - 16 - 90;
-         g.drawString(this.font, this.font.plainSubstrByWidth((String)e.getKey(), w), this.left + 13, y + 2, -1, false);
+         g.text(this.font, this.font.plainSubstrByWidth((String)e.getKey(), w), this.left + 13, y + 2, -1, false);
          int n = ((List)e.getValue()).size();
          String who = this.mod.config.streamerMode ? n + (n == 1 ? " player" : " players") : String.join(", ", (Iterable)e.getValue());
-         g.drawString(this.font, this.font.plainSubstrByWidth(who, w), this.left + 13, y + 11, -7497816, false);
+         g.text(this.font, this.font.plainSubstrByWidth(who, w), this.left + 13, y + 11, -7497816, false);
          y += 22;
       }
 
-      super.render(g, mouseX, mouseY, partial);
+      super.extractRenderState(g, mouseX, mouseY, partial);
    }
 
    public boolean isPauseScreen() {
@@ -108,6 +108,6 @@ public final class SquadScreen extends Screen {
    }
 
    public void onClose() {
-      this.minecraft.setScreen(this.parent);
+      this.minecraft.setScreenAndShow(this.parent);
    }
 }

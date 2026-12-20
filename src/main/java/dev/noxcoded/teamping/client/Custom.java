@@ -55,9 +55,7 @@ public final class Custom {
 
    public void reload() {
       TextureManager textures = Minecraft.getInstance().getTextureManager();
-      Collection var10000 = this.icons.values();
-      Objects.requireNonNull(textures);
-      var10000.forEach(textures::release);
+      this.icons.values().forEach(textures::release);
       this.icons.clear();
       this.sounds.clear();
       this.skipped = 0;

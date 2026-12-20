@@ -96,7 +96,7 @@ public final class Team {
    }
 
    public void leave() {
-      for(Member m : new ArrayList(this.members.values())) {
+      for(Member m : new ArrayList<>(this.members.values())) {
          if (m.online) {
             this.send(m.name, 'R');
          }
@@ -335,7 +335,7 @@ public final class Team {
       String k = Wire.key(name);
       this.sentInvites.remove(k);
       this.gotInvites.remove(k);
-      List<Member> before = new ArrayList(this.members.values());
+      List<Member> before = new ArrayList<>(this.members.values());
       Member m = this.add(name);
       if (m == null) {
          this.out.notice("Your team is full");

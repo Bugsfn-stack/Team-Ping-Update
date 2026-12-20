@@ -26,7 +26,7 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
-import com.mojang.blaze3d.platform.InputConstants.Type;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.KeyMapping.Category;
@@ -48,7 +48,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.ClipContext.Block;
 import net.minecraft.world.level.ClipContext.Fluid;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult.Type;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -166,8 +166,8 @@ public final class TeamPing implements ClientModInitializer, Team.Out {
          }
 
          while(this.teamKey.consumeClick()) {
-            if (mc.screen == null) {
-               mc.setScreen(new TeamScreen(this));
+            if (mc.gui.screen() == null) {
+               mc.setScreenAndShow(new TeamScreen(this));
             }
          }
 
@@ -394,9 +394,9 @@ public final class TeamPing implements ClientModInitializer, Team.Out {
    }
 
    public void actionBar(String text) {
-      LocalPlayer player = Minecraft.getInstance().player;
-      if (player != null) {
-         player.displayClientMessage(Component.literal(text), true);
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player != null) {
+         minecraft.gui.hud.setOverlayMessage(Component.literal(text), false);
       }
 
    }
@@ -476,7 +476,7 @@ public final class TeamPing implements ClientModInitializer, Team.Out {
             return false;
          } else if (sender == null) {
             return this.allowText(text);
-         } else if (!params.comp_919().is(ChatType.MSG_COMMAND_INCOMING)) {
+         } else if (!params.chatType().is(ChatType.MSG_COMMAND_INCOMING)) {
             return true;
          } else {
             this.team.receive(sender.name(), m);
@@ -522,8 +522,8 @@ public final class TeamPing implements ClientModInitializer, Team.Out {
    }
 
    public void notice(String text) {
-      LocalPlayer player = Minecraft.getInstance().player;
-      if (player != null) {
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player != null) {
          if (this.config.streamerMode) {
             Set<String> names = new LinkedHashSet(this.onlineNames());
             if (this.team != null) {
@@ -539,7 +539,9 @@ public final class TeamPing implements ClientModInitializer, Team.Out {
             text = this.hideNames(text, names);
          }
 
-         player.displayClientMessage(Component.literal("[Team] ").withStyle(ChatFormatting.AQUA).append(Component.literal(text).withStyle(ChatFormatting.WHITE)), false);
+         minecraft.gui.hud.getChat().addClientSystemMessage(
+            Component.literal("[Team] ").withStyle(ChatFormatting.AQUA).append(Component.literal(text).withStyle(ChatFormatting.WHITE))
+         );
       }
    }
 

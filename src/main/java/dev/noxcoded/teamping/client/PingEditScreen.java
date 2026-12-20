@@ -3,7 +3,7 @@ package dev.noxcoded.teamping.client;
 import dev.noxcoded.teamping.core.Ping;
 import java.util.List;
 import java.util.Locale;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -128,10 +128,10 @@ public final class PingEditScreen extends Screen {
       return my >= (double)(this.top + 41) && my < (double)(this.top + 57) && i >= 0 && i < SettingsScreen.PALETTE.length ? i : -1;
    }
 
-   public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
+   public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
       g.fill(this.left, this.top, this.left + this.panelW, this.top + this.panelH, -535554532);
       g.fill(this.left, this.top, this.left + this.panelW, this.top + 2, -11814657);
-      g.drawString(this.font, this.getTitle(), this.left + 8, this.top + 9, -1, false);
+      g.text(this.font, this.getTitle(), this.left + 8, this.top + 9, -1, false);
       int hoverColor = this.swatchAt((double)mouseX, (double)mouseY);
 
       for(int i = 0; i < SettingsScreen.PALETTE.length; ++i) {
@@ -160,7 +160,7 @@ public final class PingEditScreen extends Screen {
       ItemIcons.Entry hover = this.at((double)mouseX, (double)mouseY);
       ItemStack picked = ItemIcons.get(this.item);
       String label = hover != null ? hover.name() : (picked == null ? "" : picked.getHoverName().getString());
-      g.drawString(this.font, this.font.plainSubstrByWidth(label, this.half), px0, this.top + 65, hover != null ? -1 : -7497816, false);
+      g.text(this.font, this.font.plainSubstrByWidth(label, this.half), px0, this.top + 65, hover != null ? -1 : -7497816, false);
       int cols = this.columns();
 
       for(int i = 0; i < this.rows() * cols && i + this.scroll * cols < this.found.size(); ++i) {
@@ -168,11 +168,11 @@ public final class PingEditScreen extends Screen {
          int x = this.left + 8 + i % cols * 18;
          int y = this.gridTop() + i / cols * 18;
          g.fill(x, y, x + 18 - 1, y + 18 - 1, e.id().equals(this.item) ? -13664298 : (e == hover ? -11906462 : -14736596));
-         g.renderItem(e.stack(), x, y);
+         g.item(e.stack(), x, y);
       }
 
       if (this.found.isEmpty()) {
-         g.drawString(this.font, "No match", this.left + 8, this.gridTop() + 6, -7497816, false);
+         g.text(this.font, "No match", this.left + 8, this.gridTop() + 6, -7497816, false);
       }
 
       if (this.totalRows() > this.rows()) {
@@ -182,18 +182,18 @@ public final class PingEditScreen extends Screen {
          g.fill(this.left + this.panelW - 7, y, this.left + this.panelW - 4, y + bar, -7497816);
       }
 
-      super.render(g, mouseX, mouseY, partial);
+      super.extractRenderState(g, mouseX, mouseY, partial);
    }
 
    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
       if (event.button() == 0) {
-         ItemIcons.Entry e = this.at(event.comp_4798(), event.comp_4799());
+         ItemIcons.Entry e = this.at(event.x(), event.y());
          if (e != null) {
             this.item = e.id();
             return true;
          }
 
-         int c = this.swatchAt(event.comp_4798(), event.comp_4799());
+         int c = this.swatchAt(event.x(), event.y());
          if (c >= 0) {
             this.color = SettingsScreen.PALETTE[c];
             return true;
@@ -213,6 +213,6 @@ public final class PingEditScreen extends Screen {
    }
 
    public void onClose() {
-      this.minecraft.setScreen(this.parent);
+      this.minecraft.setScreenAndShow(this.parent);
    }
 }

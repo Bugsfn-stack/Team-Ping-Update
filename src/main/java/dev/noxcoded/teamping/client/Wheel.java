@@ -14,7 +14,6 @@ import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.Vec3;
 
 public final class Wheel {
@@ -89,7 +88,7 @@ public final class Wheel {
    }
 
    void tick(Minecraft mc, TeamPing mod) {
-      if (mc.screen == null && mc.player != null && !mc.player.isSpectator()) {
+      if (mc.gui.screen() == null && mc.player != null && !mc.player.isSpectator()) {
          boolean pressed = this.down ? (this.emotes ? mod.emoteKey : mod.pingKey).isDown() : mod.pingKey.isDown() || mod.emoteKey.isDown();
          if (pressed) {
             if (!this.down) {
@@ -145,7 +144,7 @@ public final class Wheel {
          }
       }
 
-      mod.sendPing(option.at(pos.x, pos.y, pos.z, mc.level.dimension().location().toString(), label));
+      mod.sendPing(option.at(pos.x, pos.y, pos.z, mc.level.dimension().identifier().toString(), label));
    }
 
    private static Target look(LocalPlayer player) {

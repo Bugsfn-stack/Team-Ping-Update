@@ -13,7 +13,7 @@ import java.util.function.IntFunction;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -31,7 +31,7 @@ public final class SettingsScreen extends Screen {
    private static final String[] TABS = new String[]{"Pings", "My pings", "Extras", "Colors", "Teammates"};
    private final TeamPing mod;
    private final Screen parent;
-   private final List<Hit> hits = new ArrayList();
+   private final List<Hit> hits = new ArrayList<>();
    private final long opened = System.currentTimeMillis();
    private int tab;
    private int left;
@@ -143,8 +143,8 @@ public final class SettingsScreen extends Screen {
 
       int y = this.y(1);
 
-      for(CustomPing p : new ArrayList(c.customPings)) {
-         this.addRenderableWidget(Button.builder(Component.literal("Edit"), (bx) -> this.minecraft.setScreen(new PingEditScreen(this.mod, this, p))).bounds(this.left + this.panelW - 8 - 64, y, 44, 15).build());
+      for(CustomPing p : new ArrayList<>(c.customPings)) {
+         this.addRenderableWidget(Button.builder(Component.literal("Edit"), (bx) -> this.minecraft.setScreenAndShow(new PingEditScreen(this.mod, this, p))).bounds(this.left + this.panelW - 8 - 64, y, 44, 15).build());
          Button remove = Button.builder(Component.literal("x"), (bx) -> {
             c.customPings.remove(p);
             c.save();
@@ -155,12 +155,12 @@ public final class SettingsScreen extends Screen {
          y += 17;
       }
 
-      Button add = Button.builder(Component.literal("Add a ping"), (bx) -> this.minecraft.setScreen(new PingEditScreen(this.mod, this, (CustomPing)null))).bounds(this.left + 8, y + 1, this.colW, 16).build();
+      Button add = Button.builder(Component.literal("Add a ping"), (bx) -> this.minecraft.setScreenAndShow(new PingEditScreen(this.mod, this, (CustomPing)null))).bounds(this.left + 8, y + 1, this.colW, 16).build();
       add.active = onWheel < 8;
       this.addRenderableWidget(add);
    }
 
-   private void myPings(GuiGraphics g) {
+   private void myPings(GuiGraphicsExtractor g) {
       int y = this.y(1);
 
       for(CustomPing p : this.mod.config.customPings) {
@@ -168,18 +168,18 @@ public final class SettingsScreen extends Screen {
          g.fill(this.left + 8, y, this.left + 10, y + 15, -16777216 | p.color);
          ItemStack item = ItemIcons.get(p.item);
          if (item != null) {
-            g.renderItem(item, this.left + 13, y);
+            g.item(item, this.left + 13, y);
          }
 
-         g.drawString(this.font, p.name, this.left + 34, y + 4, -16777216 | p.color, false);
+         g.text(this.font, p.name, this.left + 34, y + 4, -16777216 | p.color, false);
          y += 17;
       }
 
       int n = this.mod.config.wheel().size();
-      g.drawString(this.font, n + "/8 on the wheel" + (n == 8 ? " (full)" : ""), this.x(1) + 2, y + 5, -7497816, false);
+      g.text(this.font, n + "/8 on the wheel" + (n == 8 ? " (full)" : ""), this.x(1) + 2, y + 5, -7497816, false);
       if (this.mod.config.customPings.isEmpty()) {
-         g.drawString(this.font, "Make your own pings with any name, color and block.", this.x(0), y + 26, -7497816, false);
-         g.drawString(this.font, "Turn off ones you don't use to make room.", this.x(0), y + 38, -7497816, false);
+         g.text(this.font, "Make your own pings with any name, color and block.", this.x(0), y + 26, -7497816, false);
+         g.text(this.font, "Turn off ones you don't use to make room.", this.x(0), y + 38, -7497816, false);
       }
 
    }
@@ -191,7 +191,7 @@ public final class SettingsScreen extends Screen {
    }
 
    private void nextIcon(PingType t) {
-      List<String> files = new ArrayList(this.mod.custom.iconNames());
+      List<String> files = new ArrayList<>(this.mod.custom.iconNames());
       int i = files.indexOf(this.mod.config.pingIcons.get(t.name())) + 1;
       if (i < files.size()) {
          this.mod.config.pingIcons.put(t.name(), (String)files.get(i));
@@ -239,18 +239,18 @@ public final class SettingsScreen extends Screen {
    }
 
    public void onClose() {
-      this.minecraft.setScreen(this.parent);
+      this.minecraft.setScreenAndShow(this.parent);
    }
 
    public void removed() {
       this.mod.config.save();
    }
 
-   public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
+   public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
       this.hits.clear();
       g.fill(this.left, this.top, this.left + this.panelW, this.top + this.panelH, -535554532);
       g.fill(this.left, this.top, this.left + this.panelW, this.top + 2, -11814657);
-      super.render(g, mouseX, mouseY, partial);
+      super.extractRenderState(g, mouseX, mouseY, partial);
       if (this.tab != 0 && this.tab != 2) {
          if (this.tab == 1) {
             this.myPings(g);
@@ -265,7 +265,7 @@ public final class SettingsScreen extends Screen {
 
    }
 
-   private void preview(GuiGraphics g) {
+   private void preview(GuiGraphicsExtractor g) {
       int y0 = this.y(5) + 2;
       int y1 = this.top + this.panelH - 26;
       if (y1 - y0 >= 30) {
@@ -287,7 +287,7 @@ public final class SettingsScreen extends Screen {
       }
    }
 
-   private void colors(GuiGraphics g, int mx, int my) {
+   private void colors(GuiGraphicsExtractor g, int mx, int my) {
       Config c = this.mod.config;
       int row = 1;
 
@@ -298,28 +298,28 @@ public final class SettingsScreen extends Screen {
       }
 
       this.swatches(g, "My color", this.y(row++), c.myColor, (v) -> c.myColor = v, mx, my);
-      g.drawString(this.font, "Only you see these colors.", this.x(0), this.y(row) + 4, -7497816, false);
+      g.text(this.font, "Only you see these colors.", this.x(0), this.y(row) + 4, -7497816, false);
    }
 
-   private void teammates(GuiGraphics g, int mx, int my) {
+   private void teammates(GuiGraphicsExtractor g, int mx, int my) {
       int row = 2;
       if (this.mod.team != null && !this.mod.team.members().isEmpty()) {
          int y = this.y(row);
 
-         for(Team.Member m : new ArrayList(this.mod.team.members())) {
+         for(Team.Member m : new ArrayList<>(this.mod.team.members())) {
             this.swatches(g, this.mod.shown(m.name), y, TeamPing.color(m), (v) -> this.mod.config.playerColors.put(Wire.key(m.name), v), mx, my);
             y += 16;
          }
 
       } else {
-         g.drawString(this.font, "Teammates show up here so you can pick their colors.", this.x(0), this.y(row) + 4, -7497816, false);
+         g.text(this.font, "Teammates show up here so you can pick their colors.", this.x(0), this.y(row) + 4, -7497816, false);
       }
    }
 
-   private void swatches(GuiGraphics g, String name, int y, int current, IntConsumer pick, int mx, int my) {
+   private void swatches(GuiGraphicsExtractor g, String name, int y, int current, IntConsumer pick, int mx, int my) {
       int gap = 15;
       int x0 = this.left + this.panelW - 8 - PALETTE.length * gap;
-      g.drawString(this.font, this.font.plainSubstrByWidth(name, x0 - this.x(0) - 4), this.x(0), y + 4, -16777216 | current, false);
+      g.text(this.font, this.font.plainSubstrByWidth(name, x0 - this.x(0) - 4), this.x(0), y + 4, -16777216 | current, false);
 
       for(int i = 0; i < PALETTE.length; ++i) {
          int color = PALETTE[i];
@@ -346,8 +346,8 @@ public final class SettingsScreen extends Screen {
 
    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
       if (event.button() == 0) {
-         for(Hit h : new ArrayList(this.hits)) {
-            if (event.comp_4798() >= (double)h.x && event.comp_4798() < (double)(h.x + h.w) && event.comp_4799() >= (double)h.y && event.comp_4799() < (double)(h.y + h.h)) {
+         for(Hit h : new ArrayList<>(this.hits)) {
+            if (event.x() >= (double)h.x && event.x() < (double)(h.x + h.w) && event.y() >= (double)h.y && event.y() < (double)(h.y + h.h)) {
                h.action.run();
                return true;
             }

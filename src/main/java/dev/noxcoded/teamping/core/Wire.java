@@ -42,7 +42,9 @@ public final class Wire {
             return null;
          } else {
             String rest = m.group(4);
-            List<String> args = (List<String>)(rest.isEmpty() ? List.of() : new ArrayList(Arrays.asList(rest.substring(1).split(";", -1))));
+            List<String> args = rest.isEmpty()
+               ? List.of()
+               : new ArrayList<>(Arrays.asList(rest.substring(1).split(";", -1)));
             return new Msg(m.group(1), m.group(2), m.group(3).charAt(0), args, text.substring(0, m.start()));
          }
       } else {

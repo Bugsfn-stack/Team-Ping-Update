@@ -6,10 +6,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.PlayerFaceRenderer;
+import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.PlayerInfo;
@@ -26,7 +26,7 @@ public final class TeamScreen extends Screen {
    private static final int RED = -5031366;
    private static final int OFF = -12959667;
    private final TeamPing mod;
-   private final List<Hit> hits = new ArrayList();
+   private final List<Hit> hits = new ArrayList<>();
    private EditBox search;
    private String query = "";
    private int scroll;
@@ -56,8 +56,8 @@ public final class TeamScreen extends Screen {
       this.addRenderableWidget(this.search);
       int bw = (this.panelW - 16 - 8) / 3;
       int by = this.top + this.panelH - 26;
-      this.addRenderableWidget(Button.builder(Component.literal("Settings"), (b) -> this.minecraft.setScreen(new SettingsScreen(this.mod, this))).bounds(this.left + 8, by, bw, 18).build());
-      this.addRenderableWidget(Button.builder(Component.literal("Saved teams"), (b) -> this.minecraft.setScreen(new SquadScreen(this.mod, this))).bounds(this.left + 12 + bw, by, bw, 18).build());
+      this.addRenderableWidget(Button.builder(Component.literal("Settings"), (b) -> this.minecraft.setScreenAndShow(new SettingsScreen(this.mod, this))).bounds(this.left + 8, by, bw, 18).build());
+      this.addRenderableWidget(Button.builder(Component.literal("Saved teams"), (b) -> this.minecraft.setScreenAndShow(new SquadScreen(this.mod, this))).bounds(this.left + 12 + bw, by, bw, 18).build());
       this.addRenderableWidget(Button.builder(Component.literal("Leave team"), (b) -> {
          if (this.mod.team != null) {
             this.mod.team.leave();
@@ -70,7 +70,7 @@ public final class TeamScreen extends Screen {
       return false;
    }
 
-   public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
+   public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
       this.hits.clear();
       g.fill(this.left, this.top, this.left + this.panelW, this.top + this.panelH, -535554532);
       g.fill(this.left, this.top, this.left + this.panelW, this.top + 2, -11814657);
@@ -85,7 +85,7 @@ public final class TeamScreen extends Screen {
          this.team(g, infos, mouseX, mouseY);
       }
 
-      super.render(g, mouseX, mouseY, partial);
+      super.extractRenderState(g, mouseX, mouseY, partial);
    }
 
    private int listTop() {
@@ -96,11 +96,11 @@ public final class TeamScreen extends Screen {
       return Math.max(1, (this.top + this.panelH - 30 - this.listTop()) / 20);
    }
 
-   private void online(GuiGraphics g, Map<String, PlayerInfo> infos, int mx, int my) {
+   private void online(GuiGraphicsExtractor g, Map<String, PlayerInfo> infos, int mx, int my) {
       int x = this.left + 8;
       int w = this.panelW / 2 - 14;
-      g.drawString(this.font, "Players online", x, this.top + 9, -1, false);
-      List<String> names = new ArrayList();
+      g.text(this.font, "Players online", x, this.top + 9, -1, false);
+      List<String> names = new ArrayList<>();
       String self = this.minecraft.getGameProfile().name();
       String q = this.query.toLowerCase(Locale.ROOT);
 
@@ -117,7 +117,7 @@ public final class TeamScreen extends Screen {
       int rows = this.rows();
       this.scroll = Math.max(0, Math.min(this.scroll, names.size() - rows));
       if (names.isEmpty()) {
-         g.drawString(this.font, this.query.isEmpty() ? "Nobody else is here" : "No match", x, this.listTop() + 6, -7497816, false);
+         g.text(this.font, this.query.isEmpty() ? "Nobody else is here" : "No match", x, this.listTop() + 6, -7497816, false);
       }
 
       for(int i = 0; i < rows && i + this.scroll < names.size(); ++i) {
@@ -142,15 +142,15 @@ public final class TeamScreen extends Screen {
 
    }
 
-   private void team(GuiGraphics g, Map<String, PlayerInfo> infos, int mx, int my) {
+   private void team(GuiGraphicsExtractor g, Map<String, PlayerInfo> infos, int mx, int my) {
       int x = this.left + this.panelW / 2 + 6;
       int w = this.panelW / 2 - 14;
-      g.drawString(this.font, "Your team  " + (this.mod.team.members().size() + 1) + "/8", x, this.top + 9, -1, false);
+      g.text(this.font, "Your team  " + (this.mod.team.members().size() + 1) + "/8", x, this.top + 9, -1, false);
       int y = this.top + 22;
       if (this.mod.team.members().isEmpty()) {
-         g.drawString(this.font, "Invite someone to start", x, y + 6, -7497816, false);
+         g.text(this.font, "Invite someone to start", x, y + 6, -7497816, false);
       } else {
-         for(Team.Member m : new ArrayList(this.mod.team.members())) {
+         for(Team.Member m : new ArrayList<>(this.mod.team.members())) {
             if (y + 20 > this.top + this.panelH - 28) {
                break;
             }
@@ -162,7 +162,7 @@ public final class TeamScreen extends Screen {
             g.pose().pushMatrix();
             g.pose().translate((float)(x + 21), (float)(y + 11));
             g.pose().scale(0.75F, 0.75F);
-            g.drawString(this.font, status, 0, 0, m.active() && !muted ? -10755203 : -7497816, false);
+            g.text(this.font, status, 0, 0, m.active() && !muted ? -10755203 : -7497816, false);
             g.pose().popMatrix();
             this.button(g, muted ? "Unmute" : "Mute", x + w - 55, y + 2, 37, muted ? -13664298 : -12959667, mx, my, () -> this.mod.toggleMute(m.name));
             this.button(g, "x", x + w - 16, y + 2, 13, -5031366, mx, my, () -> this.mod.team.remove(m.name));
@@ -172,29 +172,29 @@ public final class TeamScreen extends Screen {
       }
    }
 
-   private void row(GuiGraphics g, PlayerInfo info, String name, int x, int y, int w, int color, int nameW) {
+   private void row(GuiGraphicsExtractor g, PlayerInfo info, String name, int x, int y, int w, int color, int nameW) {
       g.fill(x, y, x + w, y + 20 - 2, -14736596);
       if (color != 0) {
          g.fill(x, y, x + 2, y + 20 - 2, color);
       }
 
       if (info != null) {
-         PlayerFaceRenderer.draw(g, info.getSkin(), x + 5, y + 3, 12);
+         PlayerFaceExtractor.extractRenderState(g, info.getSkin(), x + 5, y + 3, 12);
       } else {
          g.fill(x + 5, y + 3, x + 17, y + 15, -12959667);
       }
 
-      g.drawString(this.font, this.font.plainSubstrByWidth(name, nameW), x + 21, color != 0 ? y + 2 : y + 5, color != 0 ? color : -1, false);
+      g.text(this.font, this.font.plainSubstrByWidth(name, nameW), x + 21, color != 0 ? y + 2 : y + 5, color != 0 ? color : -1, false);
    }
 
-   private void button(GuiGraphics g, String text, int x, int y, int w, int color, int mx, int my, Runnable action) {
+   private void button(GuiGraphicsExtractor g, String text, int x, int y, int w, int color, int mx, int my, Runnable action) {
       boolean hover = action != null && mx >= x && mx < x + w && my >= y && my < y + 14;
       g.fill(x, y, x + w, y + 14, color);
       if (hover) {
          g.fill(x, y, x + w, y + 14, 872415231);
       }
 
-      g.drawString(this.font, text, x + (w - this.font.width(text) + 1) / 2, y + 3, action == null ? -7497816 : -1, false);
+      g.text(this.font, text, x + (w - this.font.width(text) + 1) / 2, y + 3, action == null ? -7497816 : -1, false);
       if (action != null) {
          this.hits.add(new Hit(x, y, w, 14, action));
       }
@@ -203,7 +203,7 @@ public final class TeamScreen extends Screen {
 
    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
       if (event.button() == 0) {
-         for(Hit h : new ArrayList(this.hits)) {
+         for(Hit h : new ArrayList<>(this.hits)) {
             if (event.x() >= (double)h.x && event.x() < (double)(h.x + h.w) && event.y() >= (double)h.y && event.y() < (double)(h.y + h.h)) {
                h.action.run();
                return true;

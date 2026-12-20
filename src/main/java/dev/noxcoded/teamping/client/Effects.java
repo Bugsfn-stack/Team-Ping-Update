@@ -1,6 +1,6 @@
 package dev.noxcoded.teamping.client;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.world.phys.Vec3;
 
@@ -15,7 +15,7 @@ public final class Effects {
       return Math.abs((float)Math.sin((double)(age * 0.22F))) * 7.0F;
    }
 
-   public static void world(GuiGraphics g, Projection view, Style style, Vec3 at, Vec3 ground, float age, int color, float alpha) {
+   public static void world(GuiGraphicsExtractor g, Projection view, Style style, Vec3 at, Vec3 ground, float age, int color, float alpha) {
       float above = view.blockSize(at);
       if (style.beam() && above > 0.0F) {
          float[] a = view.point(at);
@@ -51,7 +51,7 @@ public final class Effects {
 
    }
 
-   public static void flat(GuiGraphics g, Style style, float x, float y, float size, float age, int color, float alpha) {
+   public static void flat(GuiGraphicsExtractor g, Style style, float x, float y, float size, float age, int color, float alpha) {
       if (style.beam()) {
          beam(g, x, y, x, y - 70.0F * size, 7.0F * size, color, alpha, age);
       }
@@ -79,14 +79,14 @@ public final class Effects {
       return t < 0.0F ? -1.0F : t % 30.0F / 30.0F;
    }
 
-   private static void beam(GuiGraphics g, float x0, float y0, float x1, float y1, float width, int color, float alpha, float age) {
+   private static void beam(GuiGraphicsExtractor g, float x0, float y0, float x1, float y1, float width, int color, float alpha, float age) {
       float pulse = 0.85F + 0.15F * (float)Math.sin((double)(age * 0.3F));
       strip(g, x0, y0, x1, y1, width * 2.6F, color, alpha * 0.45F * pulse, "beam");
       strip(g, x0, y0, x1, y1, width, color, alpha * 0.9F * pulse, "beam");
       strip(g, x0, y0, x1, y1, width * 0.4F, 16777215, alpha * 0.8F * pulse, "beam");
    }
 
-   private static void ring(GuiGraphics g, float[][] p, float width, int color, float alpha) {
+   private static void ring(GuiGraphicsExtractor g, float[][] p, float width, int color, float alpha) {
       for(int i = 0; i < p.length; ++i) {
          float[] a = p[i];
          float[] b = p[(i + 1) % p.length];
@@ -97,7 +97,7 @@ public final class Effects {
 
    }
 
-   private static void strip(GuiGraphics g, float x0, float y0, float x1, float y1, float width, int color, float alpha, String texture) {
+   private static void strip(GuiGraphicsExtractor g, float x0, float y0, float x1, float y1, float width, int color, float alpha, String texture) {
       float dx = x1 - x0;
       float dy = y1 - y0;
       float length = (float)Math.hypot((double)dx, (double)dy);

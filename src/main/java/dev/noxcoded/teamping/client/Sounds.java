@@ -5,11 +5,11 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 
 public enum Sounds {
-   DING("Ding", () -> SoundEvents.EXPERIENCE_ORB_PICKUP),
-   BELL("Bell", () -> (SoundEvent)SoundEvents.NOTE_BLOCK_BELL.comp_349()),
-   PLING("Pling", () -> (SoundEvent)SoundEvents.NOTE_BLOCK_PLING.comp_349()),
-   CHIME("Chime", () -> (SoundEvent)SoundEvents.NOTE_BLOCK_CHIME.comp_349()),
-   BIT("8-bit", () -> (SoundEvent)SoundEvents.NOTE_BLOCK_BIT.comp_349());
+   DING("Ding", () -> SoundEvents.EXPERIENCE_ORB_PICKUP.value()),
+   BELL("Bell", () -> SoundEvents.NOTE_BLOCK_BELL.value()),
+   PLING("Pling", () -> SoundEvents.NOTE_BLOCK_PLING.value()),
+   CHIME("Chime", () -> SoundEvents.NOTE_BLOCK_CHIME.value()),
+   BIT("8-bit", () -> SoundEvents.NOTE_BLOCK_BIT.value());
 
    public final String title;
    private final Supplier<SoundEvent> event;

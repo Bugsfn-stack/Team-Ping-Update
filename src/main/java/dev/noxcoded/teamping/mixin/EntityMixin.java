@@ -15,7 +15,7 @@ abstract class EntityMixin {
       cancellable = true
    )
    private void teamping$color(CallbackInfoReturnable<Integer> cir) {
-      int c = Highlight.outlineColor((Entity)this);
+      int c = Highlight.outlineColor((Entity)(Object)this);
       if (c >= 0) {
          cir.setReturnValue(c);
       }

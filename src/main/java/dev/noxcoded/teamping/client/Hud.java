@@ -8,7 +8,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
@@ -26,11 +26,11 @@ public final class Hud implements HudElement {
       this.mod = mod;
    }
 
-   public void render(GuiGraphics g, DeltaTracker delta) {
+   public void extractRenderState(GuiGraphicsExtractor g, DeltaTracker delta) {
       Minecraft mc = Minecraft.getInstance();
       if (this.mod.team != null && mc.player != null && mc.level != null) {
          float partial = delta.getGameTimeDeltaPartialTick(false);
-         String dimension = mc.level.dimension().location().toString();
+         String dimension = mc.level.dimension().identifier().toString();
          Projection view = new Projection(mc, g, partial);
          Effects.Style style = Effects.Style.of(this.mod.config.animation);
 
@@ -53,7 +53,7 @@ public final class Hud implements HudElement {
          }
 
          String inviter = this.mod.team.pendingInvite();
-         if (inviter != null && mc.screen == null) {
+         if (inviter != null && mc.gui.screen() == null) {
             this.invite(g, mc.font, inviter);
          }
 
@@ -64,7 +64,7 @@ public final class Hud implements HudElement {
       return Math.max(0.05F, Math.min(1.0F, ((float)(m.life - m.age) - partial) / 15.0F));
    }
 
-   private void marker(GuiGraphics g, Minecraft mc, Projection view, Markers.Marker m, float partial) {
+   private void marker(GuiGraphicsExtractor g, Minecraft mc, Projection view, Markers.Marker m, float partial) {
       Vec3 at = new Vec3(m.ping.x(), m.ping.y(), m.ping.z());
       boolean behind = view.behind(at);
       double[] offset = view.offset(at);
@@ -105,7 +105,7 @@ public final class Hud implements HudElement {
       return e.getPosition(partial).add((double)0.0F, (double)e.getBbHeight() + (double)0.75F, (double)0.0F);
    }
 
-   private void emote(GuiGraphics g, Projection view, String name, TeamPing.ActiveEmote e, float partial) {
+   private void emote(GuiGraphicsExtractor g, Projection view, String name, TeamPing.ActiveEmote e, float partial) {
       Entity who = TeamPing.player(name);
       if (who != null && Highlight.canMark(who)) {
          if (who != Minecraft.getInstance().player || !Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
@@ -126,7 +126,7 @@ public final class Hud implements HudElement {
       }
    }
 
-   private void feed(GuiGraphics g, Font font, float partial) {
+   private void feed(GuiGraphicsExtractor g, Font font, float partial) {
       int y = g.guiHeight() / 4;
 
       for(Feed.Entry e : this.mod.feed.all()) {
@@ -139,19 +139,19 @@ public final class Hud implements HudElement {
          g.fill(4, 0, 4 + w, 20, argb(alpha * 0.8F, 1316380));
          g.fill(4, 0, 6, 20, argb(alpha, e.color));
          if (e.item != null) {
-            g.renderItem(e.item, 8, 2);
+            g.item(e.item, 8, 2);
          } else {
             texture(g, e.icon, 8, 2, 16, 64, argb(alpha, 16777215));
          }
 
-         g.drawString(font, e.text, 28, 6, argb(alpha, 16777215), true);
+         g.text(font, e.text, 28, 6, argb(alpha, 16777215), true);
          g.pose().popMatrix();
          y += 22;
       }
 
    }
 
-   void draw(GuiGraphics g, Font font, float x, float y, Ping ping, String from, double distance, float alpha, float pop, float age) {
+   void draw(GuiGraphicsExtractor g, Font font, float x, float y, Ping ping, String from, double distance, float alpha, float pop, float age) {
       Config c = this.mod.config;
       float size = (float)c.pingSize / 100.0F;
       float icon = PingScale.icon(distance, c.shrinkFar);
@@ -180,7 +180,7 @@ public final class Hud implements HudElement {
 
    }
 
-   private void edge(GuiGraphics g, float x, float y, float angle, Ping ping, String from, float alpha, float pop) {
+   private void edge(GuiGraphicsExtractor g, float x, float y, float angle, Ping ping, String from, float alpha, float pop) {
       float size = Math.min(1.4F, (float)this.mod.config.pingSize / 100.0F) * 0.85F;
       alpha *= (float)this.mod.config.pingOpacity / 100.0F;
       int color = this.mod.pingColor(ping, from);
@@ -193,7 +193,7 @@ public final class Hud implements HudElement {
       g.pose().popMatrix();
    }
 
-   private void icon(GuiGraphics g, float x, float y, float scale, Ping ping, int color, float alpha) {
+   private void icon(GuiGraphicsExtractor g, float x, float y, float scale, Ping ping, int color, float alpha) {
       PingType type = ping.type();
       ItemStack item = ItemIcons.get(ping.item());
       g.pose().pushMatrix();
@@ -219,22 +219,22 @@ public final class Hud implements HudElement {
       return Math.min(1.0F, alpha / ((float)this.mod.config.pingOpacity / 100.0F));
    }
 
-   private static void item(GuiGraphics g, ItemStack item, float scale) {
+   private static void item(GuiGraphicsExtractor g, ItemStack item, float scale) {
       g.pose().pushMatrix();
       g.pose().scale(scale, scale);
-      g.renderItem(item, -8, -8);
+      g.item(item, -8, -8);
       g.pose().popMatrix();
    }
 
-   private static void text(GuiGraphics g, Font font, String s, float x, float y, float scale, int color) {
+   private static void text(GuiGraphicsExtractor g, Font font, String s, float x, float y, float scale, int color) {
       g.pose().pushMatrix();
       g.pose().translate(x, y);
       g.pose().scale(scale, scale);
-      g.drawString(font, s, -font.width(s) / 2, 0, color, true);
+      g.text(font, s, -font.width(s) / 2, 0, color, true);
       g.pose().popMatrix();
    }
 
-   private void wheel(GuiGraphics g, Font font) {
+   private void wheel(GuiGraphicsExtractor g, Font font) {
       int half = 75;
       int selected = this.mod.wheel.selected();
       g.pose().pushMatrix();
@@ -258,7 +258,7 @@ public final class Hud implements HudElement {
          g.pose().translate((float)Math.sin(angle) * 53.0F, (float)(-Math.cos(angle)) * 53.0F);
          ItemStack item = emotes ? null : ItemIcons.get(ping.item());
          if (item != null) {
-            g.renderItem(item, -8, -13);
+            g.item(item, -8, -13);
          } else {
             Identifier icon = emotes ? TeamPing.emoteIcon(Wheel.EMOTES[i]) : this.icon(ping.type());
             texture(g, icon, -9, -13, 18, 64, !on && !emotes ? argb(1.0F, this.tint(ping.type(), color)) : -1);
@@ -275,7 +275,7 @@ public final class Hud implements HudElement {
       g.pose().popMatrix();
    }
 
-   private void invite(GuiGraphics g, Font font, String from) {
+   private void invite(GuiGraphicsExtractor g, Font font, String from) {
       String var10000 = this.mod.shown(from);
       String top = var10000 + " invited you to their team";
       var10000 = this.mod.acceptKey.getTranslatedKeyMessage().getString();
@@ -302,7 +302,7 @@ public final class Hud implements HudElement {
       }
    }
 
-   private static void texture(GuiGraphics g, Identifier id, int x, int y, int size, int texture, int color) {
+   private static void texture(GuiGraphicsExtractor g, Identifier id, int x, int y, int size, int texture, int color) {
       g.blit(RenderPipelines.GUI_TEXTURED, id, x, y, 0.0F, 0.0F, size, size, texture, texture, texture, texture, color);
    }
 
