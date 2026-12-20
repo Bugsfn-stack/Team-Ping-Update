@@ -1,5 +1,6 @@
 package dev.noxcoded.teamping.client;
 
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.phys.Vec3;
@@ -14,19 +15,10 @@ public final class Projection {
 
    public Projection(Minecraft mc, int guiWidth, int guiHeight, float partial) {
       this.mc = mc;
-      Vec3 l = mc.player.getViewVector(partial);
-      if (mc.options.getCameraType().isMirrored()) {
-         l = l.scale((double)-1.0F);
-      }
-
-      Vec3 e = mc.player.getEyePosition(partial);
-      if (!mc.options.getCameraType().isFirstPerson()) {
-         e = e.subtract(l.scale((double)4.0F));
-      }
-
-      this.look = l;
-      this.eye = e;
-      Vec3 r = l.cross(new Vec3((double)0.0F, (double)1.0F, (double)0.0F));
+      Camera camera = mc.gameRenderer.getMainCamera();
+      this.look = camera.getLookVector();
+      this.eye = camera.getPosition();
+      Vec3 r = this.look.cross(new Vec3((double)0.0F, (double)1.0F, (double)0.0F));
       this.right = r.lengthSqr() < 1.0E-4 ? new Vec3((double)1.0F, (double)0.0F, (double)0.0F) : r.normalize();
       this.w = (double)guiWidth / (double)2.0F;
       this.h = (double)guiHeight / (double)2.0F;
