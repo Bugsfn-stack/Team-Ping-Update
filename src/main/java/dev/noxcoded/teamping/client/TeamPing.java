@@ -22,34 +22,34 @@ import java.util.regex.Pattern;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
-import net.minecraft.class_1109;
-import net.minecraft.class_124;
-import net.minecraft.class_1297;
-import net.minecraft.class_1657;
-import net.minecraft.class_1799;
-import net.minecraft.class_1802;
-import net.minecraft.class_243;
-import net.minecraft.class_2556;
-import net.minecraft.class_2561;
-import net.minecraft.class_2960;
-import net.minecraft.class_304;
-import net.minecraft.class_310;
-import net.minecraft.class_3959;
-import net.minecraft.class_3965;
-import net.minecraft.class_634;
-import net.minecraft.class_638;
-import net.minecraft.class_640;
-import net.minecraft.class_742;
-import net.minecraft.class_746;
-import net.minecraft.class_239.class_240;
-import net.minecraft.class_304.class_11900;
-import net.minecraft.class_3675.class_307;
-import net.minecraft.class_3959.class_242;
-import net.minecraft.class_3959.class_3960;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.KeyMapping.Category;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.network.chat.ChatType;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.ClipContext.Block;
+import net.minecraft.world.level.ClipContext.Fluid;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -64,12 +64,12 @@ public final class TeamPing implements ClientModInitializer, Team.Out {
    public static final Set<String> TEST_ONLINE = new LinkedHashSet();
    public Config config;
    public Team team;
-   public class_304 pingKey;
-   public class_304 teamKey;
-   public class_304 emoteKey;
-   public class_304 streamerKey;
-   public class_304 acceptKey;
-   public class_304 declineKey;
+   public KeyMapping pingKey;
+   public KeyMapping teamKey;
+   public KeyMapping emoteKey;
+   public KeyMapping streamerKey;
+   public KeyMapping acceptKey;
+   public KeyMapping declineKey;
    public final Markers markers = new Markers();
    public final Wheel wheel = new Wheel();
    public final Feed feed = new Feed();
@@ -88,14 +88,14 @@ public final class TeamPing implements ClientModInitializer, Team.Out {
       return instance;
    }
 
-   public static class_2960 id(String path) {
-      return class_2960.method_60655("teamping", path);
+   public static Identifier id(String path) {
+      return Identifier.fromNamespaceAndPath("teamping", path);
    }
 
    public void onInitializeClient() {
       instance = this;
       this.config = Config.load();
-      class_304.class_11900 category = class_11900.method_74698(id("main"));
+      KeyMapping.Category category = KeyMapping.Category.register(id("main"));
       this.pingKey = key("ping", 82, category);
       this.teamKey = key("team", 79, category);
       this.emoteKey = key("emote", 66, category);
@@ -111,12 +111,12 @@ public final class TeamPing implements ClientModInitializer, Team.Out {
       HudElementRegistry.addLast(id("hud"), this.hud);
    }
 
-   private static class_304 key(String name, int code, class_304.class_11900 category) {
-      return KeyBindingHelper.registerKeyBinding(new class_304("key.teamping." + name, class_307.field_1668, code, category));
+   private static KeyMapping key(String name, int code, KeyMapping.Category category) {
+      return KeyMappingHelper.registerKeyMapping(new KeyMapping("key.teamping." + name, InputConstants.Type.KEYSYM, code, category));
    }
 
-   private void join(class_310 mc) {
-      this.server = mc.method_1558() != null ? mc.method_1558().field_3761 : "singleplayer";
+   private void join(Minecraft mc) {
+      this.server = mc.getCurrentServer() != null ? mc.getCurrentServer().ip : "singleplayer";
       this.queue.clear();
       this.sentCodes.clear();
       this.clearScreen();
@@ -125,7 +125,7 @@ public final class TeamPing implements ClientModInitializer, Team.Out {
       this.lastPing = -15;
       this.warnedSender = false;
       this.team = null;
-      Team loaded = new Team(mc.method_53462().name(), this);
+      Team loaded = new Team(mc.getGameProfile().name(), this);
       loaded.restore(new ArrayList(this.config.team(this.server)));
       this.team = loaded;
    }
@@ -143,8 +143,8 @@ public final class TeamPing implements ClientModInitializer, Team.Out {
       this.emotes.clear();
    }
 
-   private void tick(class_310 mc) {
-      if (this.team != null && mc.field_1724 != null && mc.field_1687 != null) {
+   private void tick(Minecraft mc) {
+      if (this.team != null && mc.player != null && mc.level != null) {
          ++this.ticks;
          if (this.ticks >= 60) {
             if (this.ticks % 20 == 0) {
@@ -159,36 +159,36 @@ public final class TeamPing implements ClientModInitializer, Team.Out {
          this.feed.tick();
          this.emotes.values().removeIf((e) -> ++e.age >= 70);
 
-         while(this.streamerKey.method_1436()) {
+         while(this.streamerKey.consumeClick()) {
             this.config.streamerMode = !this.config.streamerMode;
             this.config.save();
             this.actionBar("Streamer mode " + (this.config.streamerMode ? "on" : "off"));
          }
 
-         while(this.teamKey.method_1436()) {
-            if (mc.field_1755 == null) {
-               mc.method_1507(new TeamScreen(this));
+         while(this.teamKey.consumeClick()) {
+            if (mc.gui.screen() == null) {
+               mc.setScreenAndShow(new TeamScreen(this));
             }
          }
 
          String inviter = this.team.pendingInvite();
 
-         while(this.acceptKey.method_1436()) {
+         while(this.acceptKey.consumeClick()) {
             if (inviter != null) {
                this.team.accept(inviter);
             }
          }
 
-         while(this.declineKey.method_1436()) {
+         while(this.declineKey.consumeClick()) {
             if (inviter != null) {
                this.team.decline(inviter);
             }
          }
 
          do {
-            while(this.pingKey.method_1436()) {
+            while(this.pingKey.consumeClick()) {
             }
-         } while(this.emoteKey.method_1436());
+         } while(this.emoteKey.consumeClick());
 
          this.wheel.tick(mc, this);
       }
@@ -197,21 +197,21 @@ public final class TeamPing implements ClientModInitializer, Team.Out {
    public Collection<String> onlineNames() {
       Set<String> names = new LinkedHashSet(TEST_ONLINE);
 
-      for(class_640 p : players()) {
-         names.add(p.method_2966().name());
+      for(PlayerInfo p : players()) {
+         names.add(p.getProfile().name());
       }
 
       return names;
    }
 
-   public static List<class_640> players() {
-      List<class_640> list = new ArrayList();
-      class_634 connection = class_310.method_1551().method_1562();
+   public static List<PlayerInfo> players() {
+      List<PlayerInfo> list = new ArrayList();
+      ClientPacketListener connection = Minecraft.getInstance().getConnection();
       if (connection == null) {
          return list;
       } else {
-         for(class_640 p : connection.method_2880()) {
-            if (Wire.validName(p.method_2966().name())) {
+         for(PlayerInfo p : connection.getOnlinePlayers()) {
+            if (Wire.validName(p.getProfile().name())) {
                list.add(p);
             }
          }
@@ -228,7 +228,7 @@ public final class TeamPing implements ClientModInitializer, Team.Out {
          } else {
             this.lastPing = this.ticks;
             this.team.ping(ping);
-            this.show(class_310.method_1551().method_53462().name(), ping);
+            this.show(Minecraft.getInstance().getGameProfile().name(), ping);
             this.sound(ping.type());
             if (targets == 0) {
                this.actionBar("Only you can see this: no teammates online");
@@ -239,13 +239,13 @@ public final class TeamPing implements ClientModInitializer, Team.Out {
    }
 
    private void show(String from, Ping ping) {
-      this.markers.add(from, ping, this.config.pingSeconds * 20, ground(new class_243(ping.x(), ping.y(), ping.z())));
+      this.markers.add(from, ping, this.config.pingSeconds * 20, ground(new Vec3(ping.x(), ping.y(), ping.z())));
    }
 
-   private static class_243 ground(class_243 at) {
-      class_310 mc = class_310.method_1551();
-      class_3965 hit = mc.field_1687.method_17742(new class_3959(at.method_1031((double)0.0F, 0.1, (double)0.0F), at.method_1031((double)0.0F, (double)-6.0F, (double)0.0F), class_3960.field_17558, class_242.field_1348, mc.field_1724));
-      return hit.method_17783() == class_240.field_1333 ? at : hit.method_17784();
+   private static Vec3 ground(Vec3 at) {
+      Minecraft mc = Minecraft.getInstance();
+      BlockHitResult hit = mc.level.clip(new ClipContext(at.add((double)0.0F, 0.1, (double)0.0F), at.add((double)0.0F, (double)-6.0F, (double)0.0F), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mc.player));
+      return hit.getType() == HitResult.Type.MISS ? at : hit.getLocation();
    }
 
    public void sendEmote(Emote emote) {
@@ -255,7 +255,7 @@ public final class TeamPing implements ClientModInitializer, Team.Out {
          } else {
             this.lastPing = this.ticks;
             this.team.emote(emote);
-            this.showEmote(class_310.method_1551().method_53462().name(), emote);
+            this.showEmote(Minecraft.getInstance().getGameProfile().name(), emote);
          }
       }
    }
@@ -268,10 +268,10 @@ public final class TeamPing implements ClientModInitializer, Team.Out {
    }
 
    private void showEmote(String from, Emote emote) {
-      class_310 mc = class_310.method_1551();
-      class_1297 e = player(from);
-      Projection view = new Projection(mc, mc.method_22683().method_4486(), mc.method_22683().method_4502(), 1.0F);
-      boolean firstPersonSelf = e == mc.field_1724 && mc.field_1690.method_31044().method_31034();
+      Minecraft mc = Minecraft.getInstance();
+      Entity e = player(from);
+      Projection view = new Projection(mc, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight(), 1.0F);
+      boolean firstPersonSelf = e == mc.player && mc.options.getCameraType().isFirstPerson();
       if (e != null && !firstPersonSelf && Highlight.canMark(e) && view.onScreen(Hud.emoteSpot(e, 1.0F))) {
          this.emotes.put(from, new ActiveEmote(emote));
       } else {
@@ -280,18 +280,18 @@ public final class TeamPing implements ClientModInitializer, Team.Out {
 
    }
 
-   public static class_2960 emoteIcon(Emote e) {
+   public static Identifier emoteIcon(Emote e) {
       String var10000 = e.name();
       return id("textures/gui/emote_" + var10000.toLowerCase(Locale.ROOT) + ".png");
    }
 
-   public static class_1297 player(String name) {
-      class_638 level = class_310.method_1551().field_1687;
+   public static Entity player(String name) {
+      ClientLevel level = Minecraft.getInstance().level;
       if (level == null) {
          return null;
       } else {
-         for(class_742 p : level.method_18456()) {
-            if (p.method_7334().name().equals(name)) {
+         for(AbstractClientPlayer p : level.players()) {
+            if (p.getGameProfile().name().equals(name)) {
                return p;
             }
          }
@@ -313,9 +313,9 @@ public final class TeamPing implements ClientModInitializer, Team.Out {
       this.config.save();
    }
 
-   public void entityEvent(class_1297 entity, byte event) {
-      if (this.team != null && entity instanceof class_1657 p) {
-         Team.Member m = this.team.get(p.method_7334().name());
+   public void entityEvent(Entity entity, byte event) {
+      if (this.team != null && entity instanceof Player p) {
+         Team.Member m = this.team.get(p.getGameProfile().name());
          if (m != null && m.active()) {
             if (event == 3) {
                this.totems.remove(m.name);
@@ -323,7 +323,7 @@ public final class TeamPing implements ClientModInitializer, Team.Out {
                int n = (Integer)this.totems.merge(m.name, 1, Integer::sum);
                if (this.config.totemAlerts) {
                   Feed var10000 = this.feed;
-                  class_1799 var10001 = new class_1799(class_1802.field_8288);
+                  ItemStack var10001 = new ItemStack(Items.TOTEM_OF_UNDYING);
                   String var10002 = this.shown(m.name);
                   var10000.add(var10001, var10002 + " popped a totem" + (n > 1 ? " (" + n + ")" : ""), color(m));
                }
@@ -358,7 +358,7 @@ public final class TeamPing implements ClientModInitializer, Team.Out {
          List<String> missing = new ArrayList();
 
          for(String n : names) {
-            if (!n.equalsIgnoreCase(class_310.method_1551().method_53462().name()) && this.team.get(n) == null) {
+            if (!n.equalsIgnoreCase(Minecraft.getInstance().getGameProfile().name()) && this.team.get(n) == null) {
                if (here.contains(Wire.key(n))) {
                   this.team.invite(n);
                } else {
@@ -377,7 +377,7 @@ public final class TeamPing implements ClientModInitializer, Team.Out {
    public String shown(String name) {
       if (!this.config.streamerMode) {
          return name;
-      } else if (name.equalsIgnoreCase(class_310.method_1551().method_53462().name())) {
+      } else if (name.equalsIgnoreCase(Minecraft.getInstance().getGameProfile().name())) {
          return "You";
       } else {
          Team.Member m = this.team == null ? null : this.team.get(name);
@@ -394,9 +394,9 @@ public final class TeamPing implements ClientModInitializer, Team.Out {
    }
 
    public void actionBar(String text) {
-      class_746 player = class_310.method_1551().field_1724;
-      if (player != null) {
-         player.method_7353(class_2561.method_43470(text), true);
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player != null) {
+         minecraft.gui.hud.setOverlayMessage(Component.literal(text), false);
       }
 
    }
@@ -414,7 +414,7 @@ public final class TeamPing implements ClientModInitializer, Team.Out {
          float pitch = var10000;
          float volume = (float)this.config.volume / 100.0F;
          if (!this.config.sound.startsWith("file:") || !this.custom.play(this.config.sound.substring("file:".length()), volume)) {
-            class_310.method_1551().method_1483().method_4873(class_1109.method_4757(Sounds.of(this.config.sound).event(), pitch, volume));
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(Sounds.of(this.config.sound).event(), pitch, volume));
          }
       }
    }
@@ -456,7 +456,7 @@ public final class TeamPing implements ClientModInitializer, Team.Out {
    }
 
    private void transmit(String to, String line) {
-      class_634 connection = class_310.method_1551().method_1562();
+      ClientPacketListener connection = Minecraft.getInstance().getConnection();
       if (connection != null) {
          Wire.Msg m = Wire.decode(line);
          this.sentCodes.add(m.nonce());
@@ -464,11 +464,11 @@ public final class TeamPing implements ClientModInitializer, Team.Out {
             this.sentCodes.poll();
          }
 
-         connection.method_45730(this.config.messageCommand + " " + to + " " + line);
+         connection.sendCommand(this.config.messageCommand + " " + to + " " + line);
       }
    }
 
-   private boolean allowChat(class_2561 message, GameProfile sender, class_2556.class_7602 params) {
+   private boolean allowChat(Component message, GameProfile sender, ChatType.Bound params) {
       String text = message.getString();
       Wire.Msg m = Wire.decode(text);
       if (m != null && this.team != null) {
@@ -476,7 +476,7 @@ public final class TeamPing implements ClientModInitializer, Team.Out {
             return false;
          } else if (sender == null) {
             return this.allowText(text);
-         } else if (!params.comp_919().method_40225(class_2556.field_39799)) {
+         } else if (!params.chatType().is(ChatType.MSG_COMMAND_INCOMING)) {
             return true;
          } else {
             this.team.receive(sender.name(), m);
@@ -493,7 +493,7 @@ public final class TeamPing implements ClientModInitializer, Team.Out {
          if (this.sentCodes.contains(m.nonce())) {
             return false;
          } else {
-            String self = class_310.method_1551().method_53462().name();
+            String self = Minecraft.getInstance().getGameProfile().name();
             if (!m.to().equalsIgnoreCase(self)) {
                return true;
             } else {
@@ -522,8 +522,8 @@ public final class TeamPing implements ClientModInitializer, Team.Out {
    }
 
    public void notice(String text) {
-      class_746 player = class_310.method_1551().field_1724;
-      if (player != null) {
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft.player != null) {
          if (this.config.streamerMode) {
             Set<String> names = new LinkedHashSet(this.onlineNames());
             if (this.team != null) {
@@ -539,7 +539,9 @@ public final class TeamPing implements ClientModInitializer, Team.Out {
             text = this.hideNames(text, names);
          }
 
-         player.method_7353(class_2561.method_43470("[Team] ").method_27692(class_124.field_1075).method_10852(class_2561.method_43470(text).method_27692(class_124.field_1068)), false);
+         minecraft.gui.hud.getChat().addClientSystemMessage(
+            Component.literal("[Team] ").withStyle(ChatFormatting.AQUA).append(Component.literal(text).withStyle(ChatFormatting.WHITE))
+         );
       }
    }
 

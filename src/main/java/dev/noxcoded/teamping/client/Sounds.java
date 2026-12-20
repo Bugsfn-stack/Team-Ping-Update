@@ -1,26 +1,26 @@
 package dev.noxcoded.teamping.client;
 
 import java.util.function.Supplier;
-import net.minecraft.class_3414;
-import net.minecraft.class_3417;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 
 public enum Sounds {
-   DING("Ding", () -> class_3417.field_14627),
-   BELL("Bell", () -> (class_3414)class_3417.field_14793.comp_349()),
-   PLING("Pling", () -> (class_3414)class_3417.field_14622.comp_349()),
-   CHIME("Chime", () -> (class_3414)class_3417.field_14725.comp_349()),
-   BIT("8-bit", () -> (class_3414)class_3417.field_18311.comp_349());
+   DING("Ding", () -> SoundEvents.EXPERIENCE_ORB_PICKUP),
+   BELL("Bell", () -> SoundEvents.NOTE_BLOCK_BELL.value()),
+   PLING("Pling", () -> SoundEvents.NOTE_BLOCK_PLING.value()),
+   CHIME("Chime", () -> SoundEvents.NOTE_BLOCK_CHIME.value()),
+   BIT("8-bit", () -> SoundEvents.NOTE_BLOCK_BIT.value());
 
    public final String title;
-   private final Supplier<class_3414> event;
+   private final Supplier<SoundEvent> event;
 
-   private Sounds(String title, Supplier<class_3414> event) {
+   private Sounds(String title, Supplier<SoundEvent> event) {
       this.title = title;
       this.event = event;
    }
 
-   public class_3414 event() {
-      return (class_3414)this.event.get();
+   public SoundEvent event() {
+      return (SoundEvent)this.event.get();
    }
 
    public static Sounds of(String name) {

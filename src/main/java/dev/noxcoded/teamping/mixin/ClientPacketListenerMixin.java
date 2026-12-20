@@ -1,25 +1,25 @@
 package dev.noxcoded.teamping.mixin;
 
 import dev.noxcoded.teamping.client.TeamPing;
-import net.minecraft.class_2663;
-import net.minecraft.class_310;
-import net.minecraft.class_634;
-import net.minecraft.class_638;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin({class_634.class})
+@Mixin({ClientPacketListener.class})
 abstract class ClientPacketListenerMixin {
    @Inject(
-      method = {"method_11148"},
+      method = {"handleEntityEvent"},
       at = {@At("TAIL")}
    )
-   private void teamping$event(class_2663 packet, CallbackInfo ci) {
-      class_638 level = class_310.method_1551().field_1687;
+   private void teamping$event(ClientboundEntityEventPacket packet, CallbackInfo ci) {
+      ClientLevel level = Minecraft.getInstance().level;
       if (level != null && TeamPing.get() != null) {
-         TeamPing.get().entityEvent(packet.method_11469(level), packet.method_11470());
+         TeamPing.get().entityEvent(packet.getEntity(level), packet.getEventId());
       }
 
    }

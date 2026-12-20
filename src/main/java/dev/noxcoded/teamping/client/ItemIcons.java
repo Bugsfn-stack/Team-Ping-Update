@@ -5,28 +5,28 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import net.minecraft.class_1799;
-import net.minecraft.class_1935;
-import net.minecraft.class_2960;
-import net.minecraft.class_7923;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ItemLike;
 
 public final class ItemIcons {
-   private static final Map<String, class_1799> CACHE = new HashMap();
+   private static final Map<String, ItemStack> CACHE = new HashMap();
 
    private ItemIcons() {
    }
 
-   public static class_1799 get(String id) {
+   public static ItemStack get(String id) {
       if (id != null && !id.isEmpty()) {
          if (CACHE.size() > 500) {
             CACHE.clear();
          }
 
-         class_1799 s = (class_1799)CACHE.computeIfAbsent(id, (k) -> {
-            class_2960 i = class_2960.method_12829(k);
-            return i == null ? class_1799.field_8037 : new class_1799((class_1935)class_7923.field_41178.method_63535(i));
+         ItemStack s = (ItemStack)CACHE.computeIfAbsent(id, (k) -> {
+            Identifier i = Identifier.tryParse(k);
+            return i == null ? ItemStack.EMPTY : new ItemStack((ItemLike)BuiltInRegistries.ITEM.getValue(i));
          });
-         return s.method_7960() ? null : s;
+         return s.isEmpty() ? null : s;
       } else {
          return null;
       }
@@ -34,18 +34,18 @@ public final class ItemIcons {
 
    public static List<Entry> all() {
       List<Entry> list = new ArrayList();
-      class_7923.field_41178.method_10220().forEach((item) -> {
-         class_1799 s = new class_1799(item);
-         if (!s.method_7960()) {
-            class_2960 id = class_7923.field_41178.method_10221(item);
-            String text = id.method_12836().equals("minecraft") ? id.method_12832() : id.toString();
-            list.add(new Entry(text, s, s.method_7964().getString()));
+      BuiltInRegistries.ITEM.stream().forEach((item) -> {
+         ItemStack s = new ItemStack(item);
+         if (!s.isEmpty()) {
+            Identifier id = BuiltInRegistries.ITEM.getKey(item);
+            String text = id.getNamespace().equals("minecraft") ? id.getPath() : id.toString();
+            list.add(new Entry(text, s, s.getHoverName().getString()));
          }
       });
       return list;
    }
 
-   public static record Entry(String id, class_1799 stack, String name) {
+   public static record Entry(String id, ItemStack stack, String name) {
       boolean matches(String query) {
          return this.name.toLowerCase(Locale.ROOT).contains(query) || this.id.contains(query.replace(' ', '_'));
       }

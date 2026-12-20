@@ -1,21 +1,21 @@
 package dev.noxcoded.teamping.mixin;
 
 import dev.noxcoded.teamping.client.Highlight;
-import net.minecraft.class_1297;
+import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin({class_1297.class})
+@Mixin({Entity.class})
 abstract class EntityMixin {
    @Inject(
-      method = {"method_22861"},
+      method = {"getTeamColor"},
       at = {@At("HEAD")},
       cancellable = true
    )
    private void teamping$color(CallbackInfoReturnable<Integer> cir) {
-      int c = Highlight.outlineColor((class_1297)this);
+      int c = Highlight.outlineColor((Entity)(Object)this);
       if (c >= 0) {
          cir.setReturnValue(c);
       }
